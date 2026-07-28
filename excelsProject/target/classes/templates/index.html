@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Excel Reconciliation System</title>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fonts & Chart -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            width: 800px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2a5298;
+        }
+
+        .card {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f4f6fb;
+            border-radius: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .compare-btn { background:#2a5298; color:white; }
+        .download-btn { background:#28a745; color:white; }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+        }
+
+        tr:hover {
+            background: #eef2f7;
+        }
+
+        .eligible { color: green; font-weight: bold; }
+        .not-eligible { color: red; font-weight: bold; }
+
+        .message {
+            text-align: center;
+            margin-top: 10px;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📊 Excel Reconciliation System</h2>
+
+<!-- ================= COMPARE ================= -->
+<div class="card">
+<form action="/compare" method="post" enctype="multipart/form-data">
+
+    <label>File 1</label>
+    <input type="file" name="file1" required>
+
+    <label>File 2</label>
+    <input type="file" name="file2" required>
+
+    <label>Compare By</label>
+    <select name="keyColumn">
+        <option value="RollNo">RollNo</option>
+        <option value="Name">Name</option>
+        <option value="Email">Email</option>
+    </select>
+
+    <button class="btn compare-btn">Compare Files</button>
+</form>
+
+<!-- ✅ HISTORY BUTTON -->
+<a href="/results"
+   class="btn download-btn"
+   style="display:block;text-align:center;text-decoration:none;">
+   📁 View History
+</a>
+</div>
+<!-- ================= DOWNLOAD DIFFERENCE REPORT ================= -->
+<form action="/download" method="post" enctype="multipart/form-data">
+
+    <label>Download Report - File 1</label>
+    <input type="file" name="file1" required>
+
+    <label>Download Report - File 2</label>
+    <input type="file" name="file2" required>
+
+    <label>Compare By</label>
+    <select name="keyColumn">
+        <option value="RollNo">RollNo</option>
+        <option value="Name">Name</option>
+        <option value="Email">Email</option>
+    </select>
+
+    <button class="btn download-btn">⬇️ Download Difference Report</button>
+</form>
+<form action="/downloadFullReport"
+      method="post"
+      enctype="multipart/form-data">
+
+    <label>Full Report - File 1</label>
+    <input type="file" name="file1" required>
+
+    <label>Full Report - File 2</label>
+    <input type="file" name="file2" required>
+
+    <label>Compare By</label>
+    <select name="keyColumn">
+        <option value="RollNo">RollNo</option>
+        <option value="Name">Name</option>
+        <option value="Email">Email</option>
+    </select>
+
+    <button type="submit" class="btn compare-btn">
+        📊 Download Full Comparison Report
+    </button>
+
+</form>
+<form action="/downloadAttendance" method="post">
+    <button type="submit" class="btn download-btn">
+        📊 Download Attendance Report
+    </button>
+</form>
+
+<!-- ================= MESSAGE ================= -->
+<p class="message" th:text="${message}"></p>
+
+<!-- ================= SUMMARY ================= -->
+<div class="card" th:if="${result != null}">
+    <h3>📊 Summary</h3>
+    <p><b>Matched:</b> <span th:text="${result.matched}"></span></p>
+    <p><b>Mismatched:</b> <span th:text="${result.mismatched}"></span></p>
+    <p><b>Missing File1:</b> <span th:text="${result.missingInFile1}"></span></p>
+    <p><b>Missing File2:</b> <span th:text="${result.missingInFile2}"></span></p>
+
+    <p><b>Total Students:</b> <span th:text="${result.totalStudents}"></span></p>
+    <p><b>Eligible:</b> <span th:text="${result.eligibleStudents}"></span></p>
+    <p><b>Not Eligible:</b> <span th:text="${result.notEligibleStudents}"></span></p>
+</div>
+
+<!-- ================= MISMATCH ================= -->
+<div class="card" th:if="${result != null}">
+    <h3>⚠️ Mismatch Details</h3>
+
+    <input type="text" id="searchMismatch" placeholder="Search mismatch...">
+
+    <table id="mismatchTable">
+        <tr><th>Details</th></tr>
+        <tr th:each="m : ${result.mismatchDetails}">
+            <td th:text="${m}"></td>
+        </tr>
+    </table>
+</div>
+
+<!-- ================= ATTENDANCE ================= -->
+<div class="card" th:if="${attendanceList != null}">
+
+    <h3>🎓 Attendance</h3>
+
+    <input type="text" id="searchInput" placeholder="Search student...">
+
+    <select id="filterStatus">
+        <option value="ALL">All</option>
+        <option value="Eligible">Eligible</option>
+        <option value="Not Eligible">Not Eligible</option>
+    </select>
+
+    <table id="attendanceTable">
+        <tr>
+            <th>Roll</th>
+            <th>Name</th>
+            <th>%</th>
+            <th>Status</th>
+        </tr>
+
+        <tr th:each="s : ${attendanceList}">
+            <td th:text="${s.roll}"></td>
+            <td th:text="${s.name}"></td>
+            <td th:text="${s.percentage + '%'}"></td>
+            <td th:text="${s.status}"
+                th:class="${s.status == 'Eligible'} ? 'eligible' : 'not-eligible'">
+            </td>
+        </tr>
+    </table>
+
+    <!-- BAR CHART -->
+    <canvas id="chart" style="margin-top:20px;"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+/* SEARCH MISMATCH */
+document.getElementById("searchMismatch")?.addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#mismatchTable tr");
+
+    rows.forEach((row, i) => {
+        if (i === 0) return;
+        row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+    });
+});
+
+/* SEARCH + FILTER */
+document.getElementById("searchInput")?.addEventListener("keyup", filterTable);
+document.getElementById("filterStatus")?.addEventListener("change", filterTable);
+
+function filterTable() {
+    let search = document.getElementById("searchInput").value.toLowerCase();
+    let filter = document.getElementById("filterStatus").value;
+
+    let rows = document.querySelectorAll("#attendanceTable tr");
+
+    rows.forEach((row, i) => {
+        if (i === 0) return;
+
+        let text = row.innerText.toLowerCase();
+        let status = row.cells[3].innerText;
+
+        row.style.display =
+            (text.includes(search) && (filter === "ALL" || status === filter))
+            ? "" : "none";
+    });
+}
+
+/* BAR CHART */
+window.onload = function() {
+
+    let eligible = 0, notEligible = 0;
+    let rows = document.querySelectorAll("#attendanceTable tr");
+
+    rows.forEach((row, i) => {
+        if (i === 0) return;
+        let status = row.cells[3]?.innerText;
+
+        if (status === "Eligible") eligible++;
+        else if (status === "Not Eligible") notEligible++;
+    });
+
+    if (eligible + notEligible > 0) {
+        new Chart(document.getElementById("chart"), {
+            type: 'bar',
+            data: {
+                labels: ['Eligible', 'Not Eligible'],
+                datasets: [{
+                    label: 'Student Count',
+                    data: [eligible, notEligible]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+}
+
+</script>
+
+</body>
+</html>

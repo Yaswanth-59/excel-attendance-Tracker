@@ -1,0 +1,13 @@
+ID,Mismatch
+tcp,"Column 2 differs; Column 3 differs; Column 4 differs; Column 5 differs; Column 6 differs; Column 7 differs; Column 8 differs; "
+igmp,"Column 3 differs; Column 7 differs; "
+ocsp,"Column 3 differs; Column 5 differs; Column 7 differs; Column 8 differs; "
+data,"Column 3 differs; Column 4 differs; Column 5 differs; Column 6 differs; Column 7 differs; "
+dns,"Column 3 differs; Column 4 differs; Column 5 differs; Column 6 differs; Column 7 differs; Column 8 differs; "
+http,Missing in second file
+ssdp,"Column 4 differs; Column 6 differs; Column 7 differs; "
+nbns,"Column 2 differs; Column 3 differs; Column 7 differs; Column 8 differs; "
+media,"Column 3 differs; Column 5 differs; Column 6 differs; Column 7 differs; Column 8 differs; "
+ssl,"Column 2 differs; Column 3 differs; Column 4 differs; Column 6 differs; Column 7 differs; Column 8 differs; "
+arp,"Column 1 differs; Column 2 differs; Column 3 differs; Column 6 differs; Column 7 differs; Column 8 differs; "
+mdns,Missing in second file
